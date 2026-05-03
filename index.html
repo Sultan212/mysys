@@ -2,478 +2,728 @@
 <html lang="tr">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <title>Radial Menü | Döner Oval Butonlar</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
+    <title>City Clock | MedKit+ Style</title>
     <style>
         * {
             margin: 0;
             padding: 0;
             box-sizing: border-box;
-            user-select: none; /* Mobilde tıklama highlight'ını azaltır */
             -webkit-tap-highlight-color: transparent;
         }
 
         body {
-            background: linear-gradient(145deg, #1a2a3a 0%, #0f1a24 100%);
+            background: radial-gradient(circle at 20% 30%, #0a0f1c, #03060c);
+            font-family: 'Inter', system-ui, -apple-system, 'SF Pro Text', 'Segoe UI', Roboto, Helvetica, sans-serif;
             min-height: 100vh;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            font-family: 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
-            padding: 20px;
-            margin: 0;
-        }
-
-        /* Ana konteyner – menü sistemi */
-        .menu-container {
+            overflow-x: hidden;
             position: relative;
-            width: 300px;
-            height: 300px;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            /* mobil dokunmatik alan rahat olsun */
-            touch-action: manipulation;
-        }
-
-        /* Tüm butonlar için ortak absolute yapı */
-        .menu-btn {
-            position: absolute;
             display: flex;
             align-items: center;
             justify-content: center;
-            cursor: pointer;
-            transition: all 0.32s cubic-bezier(0.34, 1.2, 0.64, 1);
-            border: none;
-            background: none;
-            font-size: 1.8rem;
-            font-weight: 500;
-            box-shadow: 0 12px 20px rgba(0, 0, 0, 0.3), 0 0 0 1px rgba(255, 255, 255, 0.1) inset;
-            backdrop-filter: blur(2px);
+            padding: 20px 0 40px 0;
         }
 
-        /* Ana buton (yuvarlak) */
-        .main-button {
-            width: 85px;
-            height: 85px;
-            background: radial-gradient(circle at 30% 25%, #ff9a3c, #ff6d00);
-            border-radius: 50%;
-            z-index: 20;
-            left: 50%;
-            top: 50%;
-            transform: translate(-50%, -50%);
-            box-shadow: 0 15px 25px rgba(0, 0, 0, 0.4), 0 0 0 3px rgba(255, 220, 150, 0.5);
-            font-size: 2.5rem;
-            color: white;
-            text-shadow: 0 2px 5px rgba(0,0,0,0.2);
-            transition: transform 0.2s ease, box-shadow 0.2s ease;
-        }
-
-        /* aktif/dokunma efekti */
-        .main-button:active {
-            transform: translate(-50%, -50%) scale(0.94);
-            box-shadow: 0 8px 18px rgba(0, 0, 0, 0.4);
-        }
-
-        /* Oval butonlar (kapalı hal: görünmez, tıklanamaz, scale 0) */
-        .oval-btn {
-            width: 92px;
-            height: 58px;
-            background: radial-gradient(ellipse at 35% 40%, #2ecc71, #1e8f4e);
-            border-radius: 50%;
-            /* oval şekil için genişlik/yükseklik farklı + border-radius 50% -> mükemmel elips */
-            color: white;
-            font-size: 1.8rem;
-            font-weight: bold;
-            box-shadow: 0 8px 18px rgba(0, 0, 0, 0.3), 0 0 0 2px rgba(255,255,200,0.3) inset;
-            backdrop-filter: blur(4px);
-            text-shadow: 0 1px 2px black;
-            transition: all 0.28s cubic-bezier(0.2, 0.9, 0.4, 1.1);
-            transform: translate(-50%, -50%) scale(0);
-            opacity: 0;
-            pointer-events: none;
-            z-index: 12;
-            will-change: transform, opacity;
-        }
-
-        /* Açık menü durumunda oval butonlar */
-        .menu-container.open .oval-btn {
-            transform: translate(-50%, -50%) scale(1);
-            opacity: 1;
-            pointer-events: auto;
-        }
-
-        /* Her bir oval butonun farklı konumları (ana butona bitişik, hafif bindirmeli) 
-           Ana buton yarıçapı ~42.5px, oval yarı genişliği 46px, yarı yüksekliği 29px
-           Bindirme efekti için merkezler arası mesafeler overlap olacak şekilde ayarlandı.
-           Dört köşeye (çapraz) yerleşim – her biri ana butonun etrafını sarar ve ona bileşiktir.
-        */
-
-        /* Sağ-üst (1. buton) */
-        .oval-btn-1 {
-            left: calc(50% + 48px);
-            top: calc(50% - 48px);
-        }
-
-        /* Sol-üst (2. buton) */
-        .oval-btn-2 {
-            left: calc(50% - 48px);
-            top: calc(50% - 48px);
-        }
-
-        /* Sol-alt (3. buton) */
-        .oval-btn-3 {
-            left: calc(50% - 48px);
-            top: calc(50% + 48px);
-        }
-
-        /* Sağ-alt (4. buton) */
-        .oval-btn-4 {
-            left: calc(50% + 48px);
-            top: calc(50% + 48px);
-        }
-
-        /* Hover ve aktif dokunma efektleri (mobilde de tepki verir) */
-        .oval-btn:active {
-            transform: translate(-50%, -50%) scale(0.92);
-            filter: brightness(1.05);
-            transition-duration: 0.08s;
-        }
-
-        /* buton içindeki emojileri / ikonları ortalama */
-        .oval-btn span, .main-button span {
-            display: block;
-            line-height: 1;
-        }
-
-        /* Mobil cihazlar için buton boyutlarını ve offset'i hafif uyarla (küçük ekranlarda rahat tıklama) */
-        @media (max-width: 500px) {
-            .menu-container {
-                width: 280px;
-                height: 280px;
-            }
-            .main-button {
-                width: 75px;
-                height: 75px;
-                font-size: 2.2rem;
-            }
-            .oval-btn {
-                width: 80px;
-                height: 52px;
-                font-size: 1.6rem;
-            }
-            /* küçük ekranda offset mesafesini azaltarak bileşik görünümü koru */
-            .oval-btn-1 {
-                left: calc(50% + 42px);
-                top: calc(50% - 42px);
-            }
-            .oval-btn-2 {
-                left: calc(50% - 42px);
-                top: calc(50% - 42px);
-            }
-            .oval-btn-3 {
-                left: calc(50% - 42px);
-                top: calc(50% + 42px);
-            }
-            .oval-btn-4 {
-                left: calc(50% + 42px);
-                top: calc(50% + 42px);
-            }
-        }
-
-        /* çok küçük ekranlar (max 380px) */
-        @media (max-width: 380px) {
-            .main-button {
-                width: 68px;
-                height: 68px;
-                font-size: 2rem;
-            }
-            .oval-btn {
-                width: 72px;
-                height: 48px;
-                font-size: 1.4rem;
-            }
-            .oval-btn-1 {
-                left: calc(50% + 36px);
-                top: calc(50% - 36px);
-            }
-            .oval-btn-2 {
-                left: calc(50% - 36px);
-                top: calc(50% - 36px);
-            }
-            .oval-btn-3 {
-                left: calc(50% - 36px);
-                top: calc(50% + 36px);
-            }
-            .oval-btn-4 {
-                left: calc(50% + 36px);
-                top: calc(50% + 36px);
-            }
-        }
-
-        /* opsiyonel: menü açıkken arka plana hafif efekt */
-        .menu-container.open .main-button {
-            box-shadow: 0 0 0 3px #ffd966, 0 12px 28px black;
-            background: radial-gradient(circle at 30% 25%, #ffb347, #ff5e00);
-        }
-
-        /* footer gibi not (isteğe bağlı) */
-        .info-text {
+        /* 医疗科技风格装饰 + 网格线 */
+        body::before {
+            content: "";
             position: fixed;
-            bottom: 18px;
+            top: 0;
             left: 0;
-            right: 0;
-            text-align: center;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                linear-gradient(rgba(0, 255, 255, 0.02) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 255, 255, 0.02) 1px, transparent 1px);
+            background-size: 40px 40px;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* 微光晕 + 十字架抽象装饰 */
+        body::after {
+            content: "✚";
+            font-size: 280px;
+            color: rgba(0, 220, 210, 0.03);
+            position: fixed;
+            bottom: -80px;
+            right: -60px;
+            font-weight: 300;
+            pointer-events: none;
+            font-family: monospace;
+            transform: rotate(15deg);
+            z-index: 0;
+        }
+
+        .app-container {
+            width: 100%;
+            max-width: 550px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 2;
+            padding: 0 16px;
+        }
+
+        /* 顶部医疗风格标牌 */
+        .med-header {
+            text-align: left;
+            padding: 20px 8px 8px 20px;
+            margin-bottom: 20px;
+            position: relative;
+        }
+
+        .med-header h1 {
+            font-size: 1.8rem;
+            font-weight: 600;
+            letter-spacing: -0.5px;
+            background: linear-gradient(135deg, #FFFFFF, #9efff0);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            text-shadow: 0 2px 5px rgba(0,0,0,0.2);
+        }
+
+        .med-header .tagline {
             font-size: 0.75rem;
-            color: rgba(255,255,210,0.6);
-            background: rgba(0,0,0,0.3);
-            padding: 6px;
-            backdrop-filter: blur(4px);
-            font-weight: 500;
-            letter-spacing: 0.5px;
+            font-weight: 400;
+            color: #82c7e8;
+            margin-top: 6px;
+            letter-spacing: 0.8px;
+            border-left: 2px solid #2ef7e0;
+            padding-left: 12px;
+            opacity: 0.8;
+        }
+
+        .med-header .cross-badge {
+            position: absolute;
+            right: 20px;
+            top: 25px;
+            font-size: 32px;
+            opacity: 0.25;
+            color: #2ef7e0;
+            font-weight: 200;
+        }
+
+        /* 轮播容器 */
+        .carousel-wrapper {
+            position: relative;
+            overflow: hidden;
+            border-radius: 44px;
+            margin: 8px 0 20px;
+            box-shadow: 0 25px 45px -12px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,255,255,0.05);
+        }
+
+        .carousel-track {
+            display: flex;
+            transition: transform 0.4s cubic-bezier(0.2, 0.9, 0.4, 1.1);
+            cursor: grab;
+            will-change: transform;
+        }
+
+        .carousel-track:active {
+            cursor: grabbing;
+        }
+
+        /* 单个卡片风格 — 医疗玻璃质感 */
+        .time-card {
+            flex: 0 0 100%;
+            background: rgba(12, 20, 30, 0.68);
+            backdrop-filter: blur(12px);
+            border-radius: 44px;
+            padding: 32px 24px 40px;
+            border: 1px solid rgba(46, 247, 224, 0.25);
+            box-shadow: 0 20px 40px -10px rgba(0,0,0,0.4), inset 0 1px 0 rgba(255,255,255,0.08);
+            transition: all 0.2s ease;
+            color: white;
+        }
+
+        /* 卡片内医疗十字装饰 */
+        .card-med-icon {
+            font-size: 46px;
+            font-weight: 200;
+            color: rgba(46, 247, 224, 0.2);
+            position: absolute;
+            bottom: 20px;
+            right: 24px;
+            font-family: monospace;
             pointer-events: none;
         }
-        .info-text a {
-            color: #ffb347;
-            text-decoration: none;
-            pointer-events: auto;
+
+        .city-name {
+            font-size: 2.2rem;
+            font-weight: 600;
+            letter-spacing: -0.3px;
+            background: linear-gradient(120deg, #f0fcff, #b1f0f0);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            margin-bottom: 16px;
+            display: inline-block;
+            border-left: 3px solid #2ef7e0;
+            padding-left: 18px;
+        }
+
+        .time-display {
+            font-size: 4.2rem;
+            font-weight: 700;
+            font-family: 'JetBrains Mono', 'SF Mono', monospace;
+            letter-spacing: 3px;
+            margin: 20px 0 12px;
+            text-shadow: 0 0 8px rgba(46, 247, 224, 0.3);
+            background: linear-gradient(135deg, #fff, #b4f5ff);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .date-display {
+            font-size: 1rem;
+            font-weight: 400;
+            color: #adccdf;
+            letter-spacing: 0.5px;
+            border-top: 1px dashed rgba(46, 247, 224, 0.4);
+            padding-top: 16px;
+            display: inline-block;
+            backdrop-filter: blur(4px);
+        }
+
+        .timezone-badge {
+            font-size: 0.7rem;
+            background: rgba(0, 20, 30, 0.6);
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 40px;
+            margin-top: 20px;
+            color: #7ee0da;
+            border: 0.5px solid #2ef7e0;
+            font-weight: 400;
+        }
+
+        /* 导航点 + 箭头区域 */
+        .nav-controls {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-top: 8px;
+            padding: 0 12px;
+        }
+
+        .arrow-btn {
+            background: rgba(18, 28, 40, 0.7);
+            backdrop-filter: blur(8px);
+            width: 44px;
+            height: 44px;
+            border-radius: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid rgba(46, 247, 224, 0.4);
+            cursor: pointer;
+            transition: 0.2s;
+            font-size: 1.8rem;
+            color: #bcf5f0;
+            font-weight: 300;
+            user-select: none;
+        }
+
+        .arrow-btn:active {
+            transform: scale(0.92);
+            background: #2ef7e020;
+            border-color: #2ef7e0;
+        }
+
+        .dots {
+            display: flex;
+            gap: 12px;
+            background: rgba(0, 0, 0, 0.3);
+            padding: 8px 18px;
+            border-radius: 60px;
+            backdrop-filter: blur(5px);
+        }
+
+        .dot {
+            width: 8px;
+            height: 8px;
+            background: #5b7f8c;
+            border-radius: 10px;
+            transition: all 0.2s ease;
+            cursor: pointer;
+        }
+
+        .dot.active {
+            width: 26px;
+            background: #2ef7e0;
+            box-shadow: 0 0 6px #2ef7e0;
+        }
+
+        /* 底部优雅说明 */
+        .footer-note {
+            text-align: center;
+            margin-top: 30px;
+            font-size: 0.7rem;
+            color: #5f8b9c;
+            letter-spacing: 1px;
+            font-weight: 400;
+        }
+
+        .footer-note span {
+            color: #2ef7e0;
+        }
+
+        /* 移动端优化 */
+        @media (max-width: 550px) {
+            .time-card {
+                padding: 24px 20px 32px;
+            }
+            .city-name {
+                font-size: 1.8rem;
+            }
+            .time-display {
+                font-size: 3.5rem;
+                letter-spacing: 2px;
+            }
+            .med-header h1 {
+                font-size: 1.5rem;
+            }
+        }
+
+        /* 防止页面滚动 + 平滑 */
+        body {
+            touch-action: pan-y pinch-zoom;
         }
     </style>
 </head>
 <body>
 
-<div class="menu-container" id="radialMenu">
-    <!-- Ana yuvarlak buton (menü toggle) -->
-    <button class="menu-btn main-button" id="mainToggleBtn" aria-label="Menüyü aç/kapat">
-        <span>☰</span>
-    </button>
+<div class="app-container">
+    <div class="med-header">
+        <h1>medkit<span style="font-weight:300;">+</span></h1>
+        <div class="tagline">precise circadian interface · realtime horizons</div>
+        <div class="cross-badge">✚</div>
+    </div>
 
-    <!-- 4 Oval buton – bileşik şekilde ana butonun etrafında konumlanmış, 
-         her biri ana butona bitişik (bindirmeli) ve oval yapıda -->
-    <button class="menu-btn oval-btn oval-btn-1" data-action="action1" aria-label="Eylem 1">
-        <span>📸</span>
-    </button>
-    <button class="menu-btn oval-btn oval-btn-2" data-action="action2" aria-label="Eylem 2">
-        <span>🎵</span>
-    </button>
-    <button class="menu-btn oval-btn oval-btn-3" data-action="action3" aria-label="Eylem 3">
-        <span>❤️</span>
-    </button>
-    <button class="menu-btn oval-btn oval-btn-4" data-action="action4" aria-label="Eylem 4">
-        <span>⭐</span>
-    </button>
-</div>
-<div class="info-text">
-    ✨ Merkez butona dokun → yan butonlar açılır/kapanır | Oval butonlar ana butona bileşiktir ✨
+    <div class="carousel-wrapper">
+        <div class="carousel-track" id="carouselTrack">
+            <!-- 卡片会由js动态生成, 确保结构统一且数据驱动 -->
+        </div>
+    </div>
+
+    <div class="nav-controls">
+        <div class="arrow-btn" id="prevBtn">‹</div>
+        <div class="dots" id="dotsContainer"></div>
+        <div class="arrow-btn" id="nextBtn">›</div>
+    </div>
+    <div class="footer-note">
+        <span>✚</span> swipe cards → live cities  <span>✚</span>
+    </div>
 </div>
 
 <script>
-    (function() {
-        // DOM elementleri
-        const menuContainer = document.getElementById('radialMenu');
-        const mainBtn = document.getElementById('mainToggleBtn');
+    // ---------- 城市列表 (时区 + 显示名) ----------
+    const cities = [
+        { name: "İstanbul", timeZone: "Europe/Istanbul", region: "UTC+3" },
+        { name: "Ankara", timeZone: "Europe/Istanbul", region: "UTC+3" },
+        { name: "İzmir", timeZone: "Europe/Istanbul", region: "UTC+3" },
+        { name: "Dubai", timeZone: "Asia/Dubai", region: "UTC+4" },
+        { name: "London", timeZone: "Europe/London", region: "GMT/BST" },
+        { name: "Tokyo", timeZone: "Asia/Tokyo", region: "UTC+9" }
+    ];
+
+    // ----- 全局变量 -----
+    let currentIndex = 0;            // 0-based
+    let trackElement = document.getElementById('carouselTrack');
+    let dotsContainer = document.getElementById('dotsContainer');
+    let prevBtn = document.getElementById('prevBtn');
+    let nextBtn = document.getElementById('nextBtn');
+    
+    let cardElements = [];            // 存储每个卡片DOM元素 (便于更新时间)
+    let cityTimeZones = [];           // 存储每个卡片的时区
+    let cardDateSpans = [];           // 存储日期显示span
+    let cardTimeSpans = [];           // 存储时间显示span
+    let cardCityNames = [];           
+
+    let startX = 0;
+    let currentTranslate = 0;
+    let isDragging = false;
+    let startTransform = 0;
+    let transitionEnabled = true;
+    let trackWidth = 0;
+
+    // 辅助函数: 实时获取指定时区的完整时间 + 日期 (格式优雅)
+    function getFormattedDateTime(timeZone) {
+        const now = new Date();
+        // 时间部分 (HH:MM:SS 24h)
+        const timeFormatter = new Intl.DateTimeFormat('tr-TR', {
+            timeZone: timeZone,
+            hour: '2-digit',
+            minute: '2-digit',
+            second: '2-digit',
+            hour12: false
+        });
+        const timeString = timeFormatter.format(now);
         
-        // Dört oval butonu seç (hepsi)
-        const ovalButtons = document.querySelectorAll('.oval-btn');
-        
-        // Menü açık/kapalı durumu (başlangıçta kapalı)
-        let isMenuOpen = false;
-        
-        // Ana butona tıklama / dokunma fonksiyonu (toggle menü)
-        function toggleMenu() {
-            if (isMenuOpen) {
-                // Kapat: open class'ını kaldır
-                menuContainer.classList.remove('open');
-                isMenuOpen = false;
-                // Kullanılabilirlik: butonlara aria-expanded bilgisi (opsiyonel)
-                mainBtn.setAttribute('aria-expanded', 'false');
-            } else {
-                // Aç: open class'ını ekle
-                menuContainer.classList.add('open');
-                isMenuOpen = true;
-                mainBtn.setAttribute('aria-expanded', 'true');
+        // 日期部分: 星期, 日 月 年 (国际友好, 但保留清晰)
+        const dateFormatter = new Intl.DateTimeFormat('en-GB', {
+            timeZone: timeZone,
+            weekday: 'short',
+            year: 'numeric',
+            month: 'short',
+            day: 'numeric'
+        });
+        let dateRaw = dateFormatter.format(now);
+        // 美化: 将日期格式转为更优雅 Mon, 12 Apr 2025风格
+        return { timeString, dateString: dateRaw };
+    }
+
+    // 更新所有卡片上的时间和日期 (每秒调用)
+    function updateAllClocks() {
+        for (let i = 0; i < cities.length; i++) {
+            if (cardTimeSpans[i] && cardDateSpans[i]) {
+                const tz = cities[i].timeZone;
+                const { timeString, dateString } = getFormattedDateTime(tz);
+                cardTimeSpans[i].innerText = timeString;
+                cardDateSpans[i].innerText = dateString;
             }
         }
+    }
+
+    // 动态渲染所有卡片 (生成HTML结构)
+    function renderCards() {
+        trackElement.innerHTML = '';
+        cardElements = [];
+        cardTimeSpans = [];
+        cardDateSpans = [];
+        cardCityNames = [];
         
-        // Event listener (hem click hem touch için)
-        mainBtn.addEventListener('click', function(e) {
-            e.stopPropagation();  // olay yayılmasını engelle
-            toggleMenu();
-        });
-        
-        // Mobilde touchstart ile de tepki versin (ancak click zaten çalışır, ama ekstra güvenlik)
-        mainBtn.addEventListener('touchstart', function(e) {
-            // sadece dokunma anında click tetiklenir, çift olayı engellemek için preventDefault gerekmez
-            // ancak tarayıcıların 300ms gecikmesi için modern cihazlar sorunsuz
-            e.preventDefault();  // küçük önlem: sayfa kaymasını engellemez ama click tetikler
-            // click event'i ateşlenecek, aynı işlemi yapmamak için sadece click'e güvenebiliriz.
-            // yine de manuel çağırmaya gerek yok, click çalışacak.
-        });
-        
-        // Oval butonlara tıklama işlevleri (ileriye dönük yapı)
-        // Her bir butona özel eylem tanımla (şimdilik konsol + alert ama sonra geliştirilebilir)
-        // Kullanıcı rahatça ilerlesin, uyarı vermek yerine görsel geri bildirim koyuyoruz.
-        // Ayrıca tıklanınca menünün kapanması istenirse yapılabilir, ancak spesifikasyon yoksa kullanıcı istediğinde manuel kapatsın.
-        // Fakat UX gereği butona tıklayınca küçük bildirim ve menü kapanabilir veya açık kalabilir. 
-        // Şimdilik butonlar görevini yapsın ve menüyü KAPATMA (ileride opsiyonel). Ama ihtiyaç halinde yorum satırında alternatif sunalım.
-        // Kullanıcının talebi "ortadaki butona basınca açılıp kapansın" yan butonlar işlev yapsın şimdilik.
-        // Her oval butona ayrı ayrı basit geri bildirim ekliyoruz, menü durumunu değiştirmiyoruz.
-        
-        // Ama isteğe bağlı: yan butona tıklayınca kullanıcıya seçim yaptığını hissettir, menü açık kalsın.
-        // Konsola da yazdıralım ki geliştirme esnasında ne olduğu görülsün.
-        function handleOvalClick(actionId, btnElement) {
-            // Geri bildirim amaçlı buton üzerinde kısa bir efekt (pulse)
-            btnElement.style.transform = 'translate(-50%, -50%) scale(0.92)';
-            setTimeout(() => {
-                if (menuContainer.classList.contains('open')) {
-                    btnElement.style.transform = 'translate(-50%, -50%) scale(1)';
-                } else {
-                    btnElement.style.transform = 'translate(-50%, -50%) scale(0)';
-                }
-            }, 120);
-            
-            // İçerik mesajı – kullanıcıya hangi butona bastığını gösterir (şimdilik)
-            let actionMessage = '';
-            switch(actionId) {
-                case 'action1':
-                    actionMessage = '📸 Kamera / Galeri eklentisi hazırlanıyor';
-                    break;
-                case 'action2':
-                    actionMessage = '🎵 Müzik oynatıcı yakında burada';
-                    break;
-                case 'action3':
-                    actionMessage = '❤️ Favorilerim (ileriki adım)';
-                    break;
-                case 'action4':
-                    actionMessage = '⭐ Özel yıldız butonu';
-                    break;
-                default:
-                    actionMessage = 'Butona tıklandı!';
-            }
-            
-            // Konsola yazdır (geliştirici ve test için)
-            console.log(`[Menü Etkileşim] ${actionMessage} - buton: ${actionId}`);
-            
-            // Hafif bildirim olarak tost mesajı (kullanıcıya görünür)
-            showToastMessage(actionMessage);
-        }
-        
-        // Minimal tost mesajı (mobil & masaüstü uyumlu)
-        let toastTimeout = null;
-        function showToastMessage(message) {
-            // var olan bir tostu temizle
-            const existingToast = document.querySelector('.custom-toast');
-            if(existingToast) {
-                existingToast.remove();
-                if(toastTimeout) clearTimeout(toastTimeout);
-            }
-            
-            const toast = document.createElement('div');
-            toast.className = 'custom-toast';
-            toast.innerText = message;
-            toast.style.cssText = `
-                position: fixed;
-                bottom: 70px;
-                left: 50%;
-                transform: translateX(-50%);
-                background: rgba(0,0,0,0.85);
-                backdrop-filter: blur(12px);
-                color: #ffecb3;
-                padding: 12px 20px;
-                border-radius: 60px;
-                font-size: 0.9rem;
-                font-weight: 500;
-                z-index: 9999;
-                white-space: nowrap;
-                max-width: 85vw;
-                white-space: normal;
-                text-align: center;
-                font-family: system-ui, 'Segoe UI', monospace;
-                letter-spacing: 0.5px;
-                border: 1px solid rgba(255,200,100,0.4);
-                box-shadow: 0 10px 25px rgba(0,0,0,0.2);
-                pointer-events: none;
-                animation: fadeInUp 0.25s ease;
+        cities.forEach((city, idx) => {
+            const { timeString, dateString } = getFormattedDateTime(city.timeZone);
+            const cardDiv = document.createElement('div');
+            cardDiv.className = 'time-card';
+            cardDiv.setAttribute('data-city-idx', idx);
+            // 内部结构
+            cardDiv.innerHTML = `
+                <div class="city-name">${city.name}</div>
+                <div class="time-display" id="time-${idx}">${timeString}</div>
+                <div class="date-display" id="date-${idx}">${dateString}</div>
+                <div class="timezone-badge">${city.region}</div>
+                <div class="card-med-icon">✚</div>
             `;
-            document.body.appendChild(toast);
+            trackElement.appendChild(cardDiv);
+            cardElements.push(cardDiv);
             
-            // animasyon ekle (keyframes)
-            if(!document.querySelector('#toastKeyframeStyle')) {
-                const styleSheet = document.createElement('style');
-                styleSheet.id = 'toastKeyframeStyle';
-                styleSheet.textContent = `
-                    @keyframes fadeInUp {
-                        from { opacity: 0; transform: translateX(-50%) translateY(20px); }
-                        to { opacity: 1; transform: translateX(-50%) translateY(0); }
-                    }
-                `;
-                document.head.appendChild(styleSheet);
+            // 获取显示元素的引用
+            const timeSpan = cardDiv.querySelector('.time-display');
+            const dateSpan = cardDiv.querySelector('.date-display');
+            cardTimeSpans.push(timeSpan);
+            cardDateSpans.push(dateSpan);
+            cardCityNames.push(city.name);
+        });
+        
+        // 重新建立 dots
+        generateDots();
+        // 重置位置
+        updateCarouselPosition(false);
+    }
+    
+    // 生成指示点
+    function generateDots() {
+        dotsContainer.innerHTML = '';
+        for (let i = 0; i < cities.length; i++) {
+            const dot = document.createElement('div');
+            dot.classList.add('dot');
+            if (i === currentIndex) dot.classList.add('active');
+            dot.addEventListener('click', (e) => {
+                e.stopPropagation();
+                if (!isDragging) {
+                    goToSlide(i);
+                }
+            });
+            dotsContainer.appendChild(dot);
+        }
+    }
+    
+    // 更新dots高亮
+    function updateDotsActive() {
+        const dots = document.querySelectorAll('.dot');
+        dots.forEach((dot, idx) => {
+            if (idx === currentIndex) {
+                dot.classList.add('active');
+            } else {
+                dot.classList.remove('active');
             }
-            
-            toastTimeout = setTimeout(() => {
-                if(toast && toast.remove) toast.remove();
-            }, 1800);
+        });
+    }
+    
+    // 获取容器宽度 (track宽度 = 父容器宽度)
+    function getContainerWidth() {
+        const wrapper = document.querySelector('.carousel-wrapper');
+        return wrapper ? wrapper.clientWidth : window.innerWidth - 32;
+    }
+    
+    // 核心滑动函数: 设置偏移量 (基于索引)
+    function setTranslateByIndex(index, withTransition = true) {
+        if (!trackElement) return;
+        const width = getContainerWidth();
+        const translateValue = -index * width;
+        if (withTransition) {
+            trackElement.style.transition = 'transform 0.35s cubic-bezier(0.2, 0.9, 0.4, 1.1)';
+        } else {
+            trackElement.style.transition = 'none';
+        }
+        trackElement.style.transform = `translateX(${translateValue}px)`;
+        currentTranslate = translateValue;
+    }
+    
+    // 刷新轮播位置 (根据currentIndex)
+    function updateCarouselPosition(animate = true) {
+        if (!trackElement) return;
+        const width = getContainerWidth();
+        const newTranslate = -currentIndex * width;
+        if (animate) {
+            trackElement.style.transition = 'transform 0.35s cubic-bezier(0.2, 0.9, 0.4, 1.1)';
+        } else {
+            trackElement.style.transition = 'none';
+        }
+        trackElement.style.transform = `translateX(${newTranslate}px)`;
+        currentTranslate = newTranslate;
+        updateDotsActive();
+    }
+    
+    // 切换到前一张
+    function prevSlide() {
+        if (currentIndex > 0) {
+            currentIndex--;
+            updateCarouselPosition(true);
+        } else {
+            // 边界弹动效果 (轻微回馈)
+            bounceEdge('left');
+        }
+    }
+    
+    // 切换到后一张
+    function nextSlide() {
+        if (currentIndex < cities.length - 1) {
+            currentIndex++;
+            updateCarouselPosition(true);
+        } else {
+            bounceEdge('right');
+        }
+    }
+    
+    // 边界小反弹反馈 (增强交互)
+    function bounceEdge(direction) {
+        if (!trackElement) return;
+        const width = getContainerWidth();
+        const currTransform = currentTranslate;
+        trackElement.style.transition = 'transform 0.12s ease-out';
+        if (direction === 'left' && currentIndex === 0) {
+            trackElement.style.transform = `translateX(${currTransform + 18}px)`;
+            setTimeout(() => {
+                if (trackElement) {
+                    trackElement.style.transition = 'transform 0.2s ease';
+                    trackElement.style.transform = `translateX(${currTransform}px)`;
+                }
+            }, 100);
+        } else if (direction === 'right' && currentIndex === cities.length - 1) {
+            trackElement.style.transform = `translateX(${currTransform - 18}px)`;
+            setTimeout(() => {
+                if (trackElement) {
+                    trackElement.style.transition = 'transform 0.2s ease';
+                    trackElement.style.transform = `translateX(${currTransform}px)`;
+                }
+            }, 100);
+        }
+        setTimeout(() => {
+            if (trackElement) trackElement.style.transition = '';
+        }, 200);
+    }
+    
+    function goToSlide(index) {
+        if (index < 0) index = 0;
+        if (index >= cities.length) index = cities.length - 1;
+        if (index === currentIndex) return;
+        currentIndex = index;
+        updateCarouselPosition(true);
+    }
+    
+    // ----- 触摸 & 鼠标拖拽逻辑 (左右滑动切换)-----
+    let dragStartX = 0;
+    let dragStartTranslate = 0;
+    let isDraggingFlag = false;
+    let initialOffsetX = 0;
+    
+    function onDragStart(e) {
+        // 获取clientX
+        let clientX;
+        if (e.type === 'mousedown') {
+            clientX = e.clientX;
+            e.preventDefault();  // 防止文本拖拽
+        } else if (e.type === 'touchstart') {
+            clientX = e.touches[0].clientX;
+        } else {
+            return;
+        }
+        isDraggingFlag = true;
+        dragStartX = clientX;
+        // 禁止过渡动画以便跟手
+        trackElement.style.transition = 'none';
+        const currentMatrix = trackElement.style.transform;
+        // 获取当前translateX值
+        const transformMatch = trackElement.style.transform.match(/translateX\(([^)]+)px\)/);
+        if (transformMatch) {
+            dragStartTranslate = parseFloat(transformMatch[1]);
+        } else {
+            dragStartTranslate = -currentIndex * getContainerWidth();
+        }
+        initialOffsetX = dragStartTranslate;
+        document.body.style.userSelect = 'none';
+    }
+    
+    function onDragMove(e) {
+        if (!isDraggingFlag) return;
+        let currentX;
+        if (e.type === 'mousemove') {
+            currentX = e.clientX;
+        } else if (e.type === 'touchmove') {
+            currentX = e.touches[0].clientX;
+            // 阻止页面滚动提升滑动流畅
+            if (Math.abs(currentX - dragStartX) > 5) {
+                e.preventDefault();
+            }
+        } else {
+            return;
+        }
+        const deltaX = currentX - dragStartX;
+        let newTranslate = dragStartTranslate + deltaX;
+        // 边界限制 (超出范围增加阻尼)
+        const containerW = getContainerWidth();
+        const maxTranslate = 0;
+        const minTranslate = -(cities.length - 1) * containerW;
+        // 柔性阻尼: 超限后阻力感
+        if (newTranslate > maxTranslate) {
+            newTranslate = maxTranslate + (newTranslate - maxTranslate) * 0.3;
+        } else if (newTranslate < minTranslate) {
+            newTranslate = minTranslate + (newTranslate - minTranslate) * 0.3;
+        }
+        trackElement.style.transform = `translateX(${newTranslate}px)`;
+        currentTranslate = newTranslate;
+    }
+    
+    function onDragEnd(e) {
+        if (!isDraggingFlag) return;
+        isDraggingFlag = false;
+        document.body.style.userSelect = '';
+        const containerW = getContainerWidth();
+        // 确定最终应该滑动到哪个索引
+        const idealTranslate = -currentIndex * containerW;
+        const drift = currentTranslate - idealTranslate;
+        const threshold = containerW * 0.2; // 超过20%就切换
+        
+        let targetIndex = currentIndex;
+        if (Math.abs(drift) > threshold) {
+            if (drift > 0 && currentIndex > 0) {
+                targetIndex = currentIndex - 1;
+            } else if (drift < 0 && currentIndex < cities.length - 1) {
+                targetIndex = currentIndex + 1;
+            }
         }
         
-        // Her oval butona tıklama olayını ekle (click)
-        ovalButtons.forEach(btn => {
-            // Hangi buton olduğunu belirleme (data-action veya sınıf)
-            let action = '';
-            if(btn.classList.contains('oval-btn-1')) action = 'action1';
-            else if(btn.classList.contains('oval-btn-2')) action = 'action2';
-            else if(btn.classList.contains('oval-btn-3')) action = 'action3';
-            else if(btn.classList.contains('oval-btn-4')) action = 'action4';
-            
-            btn.addEventListener('click', function(e) {
-                e.stopPropagation();  // Olayın ana menüye gitmesini engelle (menü kapanmasın)
-                // Menü açık değilken butonlar görünmez ve tıklanamaz (pointer-events auto değil), 
-                // ancak güvenlik için ekstra kontrol: eğer menü açık değilse hiç işlem yapma
-                if(!menuContainer.classList.contains('open')) {
-                    return;
-                }
-                handleOvalClick(action, btn);
-            });
-            
-            // Mobil cihazlarda touchstart ile çift tetiklemeyi önlemek için pasif olay 
-            btn.addEventListener('touchstart', function(e) {
-                // sadece tıklama ile aynı işlevi yapmasın; ancak click zaten calisir. preventDefault sadece sayfayi kaydirmaz.
-                // zaten butonlar tıklanabilir, fazladan işlem yapma, sadece click'e izin ver.
-                // Hiç bir şey yapmayalım, click yeterli.
-            }, { passive: true });
+        if (targetIndex !== currentIndex) {
+            currentIndex = targetIndex;
+            updateCarouselPosition(true);
+        } else {
+            // 回弹到当前卡片
+            updateCarouselPosition(true);
+        }
+        // 重置过渡样式
+        trackElement.style.transition = '';
+    }
+    
+    // 添加监听器
+    function bindSwipeEvents() {
+        // 触摸事件
+        trackElement.addEventListener('touchstart', onDragStart, { passive: false });
+        trackElement.addEventListener('touchmove', onDragMove, { passive: false });
+        trackElement.addEventListener('touchend', onDragEnd);
+        // 鼠标事件 (桌面端滑鼠模拟滑动)
+        trackElement.addEventListener('mousedown', onDragStart);
+        window.addEventListener('mousemove', onDragMove);
+        window.addEventListener('mouseup', onDragEnd);
+        // 防止拖拽时图片或文字被选中
+        trackElement.addEventListener('dragstart', (e) => e.preventDefault());
+    }
+    
+    // 窗口大小改变时重新调整滑块位置
+    function handleResize() {
+        if (!trackElement) return;
+        const newWidth = getContainerWidth();
+        // 重新设置位置无动画
+        trackElement.style.transition = 'none';
+        const newTranslate = -currentIndex * newWidth;
+        trackElement.style.transform = `translateX(${newTranslate}px)`;
+        currentTranslate = newTranslate;
+        // 恢复transition
+        setTimeout(() => {
+            if (trackElement) trackElement.style.transition = '';
+        }, 30);
+        updateDotsActive();
+        // 强制重新更新时间刷新以避免布局导致的卡片偏移
+    }
+    
+    // 时钟同步定时器
+    let clockInterval = null;
+    function startClock() {
+        if (clockInterval) clearInterval(clockInterval);
+        updateAllClocks(); // 立即刷新
+        clockInterval = setInterval(() => {
+            updateAllClocks();
+        }, 1000);
+    }
+    
+    // 取消选中及键盘辅助
+    function disableContextMenu() {
+        window.addEventListener('contextmenu', (e) => {
+            if (e.target.closest('.time-card')) e.preventDefault();
         });
-        
-        // Dışarı tıklayınca menüyü kapat? Belirtilmemiş ancak isteğe bağlı iyileştirme yapabiliriz.
-        // Fakat kullanıcı deneyimi için genelde radyal menü açıkken dışarı tıklayınca kapanması beklenebilir.
-        // Uygulama daha rahat olsun: Belgeye tıklayınca (menü dışına) açık menüyü kapat.
-        // Ancak butonlara tıklayınca kapanmamalı, sadece ana menü dışındaki boş alanlar.
-        document.addEventListener('click', function(e) {
-            // Menü açık mı? ve tıklanan eleman menü container içinde değil mi? ve tıklanan ana buton da değil mi?
-            if (isMenuOpen && menuContainer.contains(e.target) === false) {
-                // dışarı tıklandı, menüyü kapat
-                toggleMenu();
-            }
+    }
+    
+    // 按钮事件
+    function bindButtons() {
+        prevBtn.addEventListener('click', () => {
+            prevSlide();
         });
-        
-        // Aynı zamanda dokunmatik cihazlar için touch event (gövdeye) kapatma
-        document.addEventListener('touchstart', function(e) {
-            if (isMenuOpen && !menuContainer.contains(e.target)) {
-                toggleMenu();
-            }
-        }, { passive: true });
-        
-        // Başlangıç durumunu ayarla (open class'ı yok)
-        menuContainer.classList.remove('open');
-        mainBtn.setAttribute('aria-expanded', 'false');
-        
-        // Menü başlangıç kapalıyken oval butonların transform scale(0) ve opacity:0 olması zaten css'te mevcut.
-        // Butonlara geçici debug için varsayılan değerler atandı.
-        
-        // Kullanıcının dokunmatik cihazlarda butonların tıklama bölgesini iyileştirmek için 
-        // css'te -webkit-tap-highlight-color zaten ayarlandı.
-        
-        // Sözel talimat: "ilerletiriz" notuyla bu temel yapı işlevsel.
-        console.log('Radial menü hazır. Ortadaki buton ile açıp/kapat, yan oval butonlar görevini yapar.');
-    })();
+        nextBtn.addEventListener('click', () => {
+            nextSlide();
+        });
+    }
+    
+    // 初始化应用
+    function init() {
+        renderCards();                // 生成卡片, 生成dots
+        bindSwipeEvents();           // 绑定滑动
+        bindButtons();               // 箭头导航
+        startClock();                // 开始实时时钟
+        window.addEventListener('resize', () => {
+            handleResize();
+        });
+        disableContextMenu();
+        // 首次完整刷新位置
+        setTimeout(() => {
+            handleResize();
+        }, 10);
+    }
+    
+    // 额外处理动态加载完成后确保不缺失任何样式
+    window.addEventListener('load', () => {
+        init();
+    });
+    
+    // 预置fallback, 如果任何错误不影响
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', init);
+    } else {
+        init();
+    }
 </script>
 </body>
 </html>
